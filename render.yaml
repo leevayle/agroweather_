@@ -1,0 +1,44 @@
+# Render blueprint. Create it with: New > Blueprint > pick this repository.
+services:
+  - type: web
+    name: agroweather-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn server.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: MONGODB_URI
+        sync: false
+      - key: MONGODB_DATABASE
+        value: agroweather
+      - key: JWT_SECRET
+        generateValue: true
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: MQTT_BROKER_HOST
+        sync: false
+      - key: MQTT_BROKER_PORT
+        value: "8883"
+      - key: MQTT_USERNAME
+        sync: false
+      - key: MQTT_PASSWORD
+        sync: false
+      - key: MQTT_TOPIC
+        value: agroweather/station/01/weather
+      # Your Cloudflare Pages address, for example https://agroweather.pages.dev
+      - key: CORS_ORIGINS
+        sync: false
+      # Also allow Cloudflare preview deployments (optional)
+      - key: CORS_ORIGIN_REGEX
+        value: https://.*\.pages\.dev
+      - key: FORECAST_CACHE_DAYS
+        value: "7"
+      - key: ML_DATA_PATH
+        value: ml/data/kisii_consecutive.csv
+      - key: ML_MODEL_DIR
+        value: ml/models

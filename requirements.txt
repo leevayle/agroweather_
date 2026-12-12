@@ -1,0 +1,15 @@
+fastapi
+starlette>=0.41
+uvicorn[standard]
+pymongo
+certifi
+python-dotenv
+paho-mqtt
+joblib
+pandas
+numpy
+scikit-learn==1.9.1
+passlib[bcrypt]
+python-jose[cryptography]
+email-validator
+bcrypt<4.1

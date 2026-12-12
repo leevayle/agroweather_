@@ -1,0 +1,62 @@
+:root {
+  /* Surfaces, taken from the project slides */
+  --mist: #eaf6f3;
+  --mist-2: #d9eee9;
+  --paper: #f7fcfb;
+  --ink: #12332d;
+  --ink-2: #3f5d57;
+  --hair: rgba(18, 51, 45, 0.18);
+
+  /* Actions and focus */
+  --sky: #1b6ee0;
+  --sky-ink: #0f4fa8;
+  --sky-soft: #d6e7fb;
+
+  /* Highlighter colours from the problem-statement slide:
+     prepare land, plant, harvest */
+  --mark-land: #8ec9de;
+  --mark-plant: #f9b98a;
+  --mark-harvest: #e6969a;
+  --mark-other: #c9e3bd;
+
+  /* Status */
+  --ok: #17724a;
+  --ok-bg: #d8f1e3;
+  --warn: #8f5304;
+  --warn-bg: #fdebcc;
+  --bad: #a92f1c;
+  --bad-bg: #fbdcd6;
+
+  /* Data palette (always paired with a label or pattern) */
+  --d-temp: #c75a1f;
+  --d-rain: #1b6ee0;
+  --d-humid: #0f7a6e;
+  --d-wind: #5a45bd;
+
+  --stripe-a: #3ea0f5;
+  --stripe-b: #6fe0cd;
+  --stripe-c: #f4a259;
+
+  /* Type */
+  --font: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --t-xs: 0.8125rem;
+  --t-sm: 0.9375rem;
+  --t-md: 1rem;
+  --t-lg: 1.25rem;
+  --t-xl: clamp(1.6rem, 1.2rem + 1.6vw, 2.3rem);
+  --t-xxl: clamp(2.4rem, 1.6rem + 3.2vw, 4rem);
+
+  /* Space */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-pill: 999px;
+  --rail: 248px;
+}

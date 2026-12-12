@@ -1,0 +1,16 @@
+
+
+
+
+ESP32 3.3V  ──► DHT11 VCC, Rain VCC, LDR module VCC, AS5600 VCC
+ESP32 GND   ──► all sensor GNDs + tip/hall switch returns
+
+GPIO 4  ──► DHT11 DATA
+GPIO 34 ──► Rain A0
+GPIO 35 ──► Rain D0
+GPIO 15 ──► Anemometer Hall/reed (white wire top)
+GPIO 16 ──► Rain tip switch
+GPIO 32 ──► LDR AO (or divider midpoint)
+GPIO 21 ──► AS5600 SDA
+GPIO 22 ──► AS5600 SCL
+GPIO 2  ──► Status LED (optional / on-board)
