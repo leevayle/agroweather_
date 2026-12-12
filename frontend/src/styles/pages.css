@@ -21,9 +21,9 @@
 
 /* ---------- Auth ---------- */
 .auth { min-height: 100vh; min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
-.auth-aside { position: relative; overflow: hidden; border-right: 1.5px solid var(--ink); display: flex; align-items: center; padding: var(--s7) var(--s6); }
+.auth-aside { position: relative; overflow: hidden; border-right: 1.5px solid var(--ink); display: flex; align-items: center; justify-content: center; padding: var(--s7) var(--s6); }
 .auth-aside-inner { position: relative; max-width: 520px; display: flex; flex-direction: column; gap: var(--s5); }
-.auth-title { font-size: clamp(2rem, 1.3rem + 2.6vw, 3.4rem); font-weight: 800; line-height: 1.12; letter-spacing: -0.035em; }
+.auth-title { font-size: clamp(2rem, 1.3rem + 2.6vw, 3.4rem); font-weight: 800; line-height: 1.28; letter-spacing: -0.035em; }
 .auth-lede { max-width: 44ch; font-size: var(--t-md); }
 .mk { color: inherit; border-radius: 12px; padding: 0 0.18em; }
 .mk.land { background: var(--mark-land); } .mk.plant { background: var(--mark-plant); } .mk.harvest { background: var(--mark-harvest); }
@@ -96,17 +96,7 @@
 .chat-log { display: flex; flex-direction: column; gap: var(--s3); min-height: 320px; max-height: calc(100dvh - 330px); overflow-y: auto; padding: var(--s2); }
 .msg { max-width: 82%; padding: 10px 14px; border-radius: 18px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--t-sm); line-height: 1.55; }
 .msg.user { align-self: flex-end; background: var(--sky); color: #fff; border-bottom-right-radius: 4px; }
-.msg.assistant { align-self: flex-start; background: #fff; border: 1.5px solid var(--ink); border-bottom-left-radius: 4px; white-space: normal; }
-.msg.assistant .markdown > :first-child { margin-top: 0; }
-.msg.assistant .markdown > :last-child { margin-bottom: 0; }
-.msg.assistant .markdown p { margin: 0.6em 0; }
-.msg.assistant .markdown ul, .msg.assistant .markdown ol { margin: 0.5em 0; padding-left: 1.4em; }
-.msg.assistant .markdown li + li { margin-top: 0.2em; }
-.msg.assistant .markdown h1, .msg.assistant .markdown h2, .msg.assistant .markdown h3, .msg.assistant .markdown h4 { margin: 0.75em 0 0.35em; font-size: 1.05em; }
-.msg.assistant .markdown pre { overflow-x: auto; padding: 10px; border-radius: var(--r-sm); background: var(--mist-2); }
-.msg.assistant .markdown code { padding: 0 3px; border-radius: 3px; background: var(--mist-2); font-family: monospace; }
-.msg.assistant .markdown pre code { padding: 0; background: none; }
-.msg.assistant .markdown a { color: var(--sky-ink); }
+.msg.assistant { align-self: flex-start; background: #fff; border: 1.5px solid var(--ink); border-bottom-left-radius: 4px; }
 .typing { display: inline-flex; gap: 4px; }
 .typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--ink); opacity: 0.4; animation: blink 1.2s infinite; }
 .typing i:nth-child(2) { animation-delay: 0.2s; } .typing i:nth-child(3) { animation-delay: 0.4s; }

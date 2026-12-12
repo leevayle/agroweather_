@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import ReactMarkdown from "react-markdown";
 import { streamChat } from "../lib/api.js";
 import { useAuth } from "../lib/auth.jsx";
 import { Icon } from "../lib/icons.jsx";
@@ -71,11 +70,7 @@ export default function Ask() {
           {messages.map((m, i) => (
             <div key={i} className={`msg ${m.role}`}>
               <span className="sr-only">{m.role === "user" ? "You: " : "Assistant: "}</span>
-              {m.text
-                ? m.role === "assistant"
-                  ? <div className="markdown"><ReactMarkdown>{m.text}</ReactMarkdown></div>
-                  : m.text
-                : <span className="typing" aria-label="The assistant is typing"><i /><i /><i /></span>}
+              {m.text || <span className="typing" aria-label="The assistant is typing"><i /><i /><i /></span>}
             </div>
           ))}
           {failure && (
