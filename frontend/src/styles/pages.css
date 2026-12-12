@@ -119,3 +119,12 @@
 .defs { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--s4); margin: 0; }
 .defs dt { font-size: var(--t-xs); color: var(--ink-2); font-weight: 600; }
 .defs dd { margin: 2px 0 0; font-weight: 500; overflow-wrap: anywhere; }
+
+/* ---------- Account ---------- */
+.acct-head { justify-content: flex-start; align-items: center; gap: var(--s4); flex-wrap: nowrap; }
+.acct-head p { margin-top: 2px; }
+.avatar { flex: none; width: 64px; height: 64px; border-radius: 50%; border: 1.5px solid var(--ink); background: var(--mark-plant); display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.35rem; letter-spacing: -0.02em; }
+.locked { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 1.5px dashed var(--hair); border-radius: var(--r-sm); background: var(--mist); overflow-wrap: anywhere; }
+.locked svg { flex: none; margin-top: 2px; }
+.danger-zone { border-color: var(--bad); }
+.danger-zone h2 { color: var(--bad); }

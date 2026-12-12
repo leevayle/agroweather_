@@ -11,10 +11,13 @@ from server.services.auth_service import (
     change_user_password,
     create_access_token,
     decode_access_token,
+    delete_user_account,
+    export_user_data,
     find_user_by_id,
     register_user,
     serialize_user,
     update_user_crops,
+    update_user_profile,
     update_user_station,
 )
 
@@ -50,6 +53,17 @@ class StationUpdateRequest(BaseModel):
 class PasswordUpdateRequest(BaseModel):
     current_password: str = Field(min_length=1)
     new_password: str = Field(min_length=6)
+
+
+class ProfileUpdateRequest(BaseModel):
+    first_name: Optional[str] = Field(default=None, max_length=80)
+    farm_name: Optional[str] = Field(default=None, max_length=120)
+    location: Optional[str] = Field(default=None, max_length=120)
+    acres: Optional[str] = Field(default=None, max_length=12)
+
+
+class DeleteAccountRequest(BaseModel):
+    password: str = Field(min_length=1)
 
 
 class AuthResponse(BaseModel):
@@ -162,3 +176,57 @@ def update_my_password(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
 
     return {"message": "Password updated successfully."}
+
+
+@router.patch("/me")
+def update_my_profile(
+    body: ProfileUpdateRequest,
+    current_user=Depends(get_current_user),
+):
+    """Edit name, farm name, place and farm size. Email cannot be changed."""
+    changes = {k: (v or "").strip() for k, v in body.model_dump(exclude_unset=True).items() if v is not None}
+    if not changes:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail="Provide at least one detail to change.",
+        )
+
+    if "first_name" in changes and not changes["first_name"]:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail="First name cannot be empty.",
+        )
+
+    if changes.get("acres"):
+        try:
+            acres = float(changes["acres"])
+        except ValueError:
+            acres = -1
+        if not 0 < acres <= 100000:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                detail="Farm size must be a number of acres, for example 2.5.",
+            )
+
+    updated_user = update_user_profile(current_user, changes)
+    return serialize_user(updated_user)
+
+
+@router.get("/me/export")
+def export_my_data(current_user=Depends(get_current_user)):
+    return export_user_data(current_user)
+
+
+@router.post("/me/delete")
+def delete_my_account(
+    body: DeleteAccountRequest,
+    current_user=Depends(get_current_user),
+):
+    """Permanently delete the account and its crops, plantings and calendar tasks."""
+    try:
+        counts = delete_user_account(current_user, body.password)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+
+    logger.info("User account deleted")
+    return {"deleted": True, **counts}

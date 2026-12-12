@@ -6,7 +6,13 @@ from jose import JWTError, jwt
 from passlib.context import CryptContext
 
 from server.config import JWT_ALGORITHM, JWT_EXPIRE_MINUTES, JWT_SECRET
-from server.database.mongodb import users_collection
+from server.database.mongodb import (
+    calendar_collection,
+    notifications_collection,
+    plantings_collection,
+    user_crops_collection,
+    users_collection,
+)
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
@@ -173,3 +179,61 @@ def authenticate_user(email: str, password: str) -> Dict[str, Any]:
     if not verify_password(password, user.get("password_hash", "")):
         raise ValueError("Invalid email or password.")
     return user
+
+
+def update_user_profile(user: Dict[str, Any], changes: Dict[str, Any]) -> Dict[str, Any]:
+    """Update editable profile fields. Email and id are never changed here."""
+    updated_at = datetime.now(timezone.utc)
+    result = users_collection.update_one(
+        {"_id": user["_id"]},
+        {"$set": {**changes, "updated_at": updated_at}},
+    )
+    if result.matched_count != 1:
+        raise RuntimeError("Could not save your details.")
+    updated_user = user.copy()
+    updated_user.update(changes)
+    updated_user["updated_at"] = updated_at
+    return updated_user
+
+
+def export_user_data(user: Dict[str, Any]) -> Dict[str, Any]:
+    """Everything stored about a user, for the download-my-data option."""
+    user_id = str(user["_id"])
+
+    def clean(doc: Dict[str, Any]) -> Dict[str, Any]:
+        out = {}
+        for key, value in doc.items():
+            if key in ("_id", "user_id"):
+                continue
+            out[key] = value.isoformat() if isinstance(value, datetime) else value
+        return out
+
+    return {
+        "exported_at": datetime.now(timezone.utc).isoformat(),
+        "profile": serialize_user(user),
+        "plantings": [clean(d) for d in plantings_collection.find({"user_id": user_id})],
+        "calendar_tasks": [clean(d) for d in calendar_collection.find({"user_id": user_id})],
+    }
+
+
+def delete_user_account(user: Dict[str, Any], password: str) -> Dict[str, int]:
+    """
+    Permanently delete a user and the data that belongs to them.
+    The password is checked again so a stolen session cannot erase an account.
+    """
+    current_hash = user.get("password_hash")
+    if not isinstance(current_hash, str) or not current_hash or not verify_password(password, current_hash):
+        raise ValueError("Password is incorrect.")
+
+    user_id = str(user["_id"])
+    counts = {
+        "plantings": plantings_collection.delete_many({"user_id": user_id}).deleted_count,
+        "calendar_tasks": calendar_collection.delete_many({"user_id": user_id}).deleted_count,
+    }
+    user_crops_collection.delete_many({"user_id": user_id})
+    notifications_collection.delete_many({"user_id": user_id})
+
+    result = users_collection.delete_one({"_id": user["_id"]})
+    if result.deleted_count != 1:
+        raise RuntimeError("Could not delete the account.")
+    return counts
