@@ -21,6 +21,7 @@ from server.services.weather_service import (
     save_weather_reading,
 )
 from server.database.mongodb import stations_collection
+from server.services.log_notifications import log_once
 
 logger = logging.getLogger(__name__)
 STATION_OFFLINE_SECONDS = 600
@@ -100,7 +101,12 @@ class MQTTSubscriber:
         if reason_code == 0:
             self.running = True
             if not self._broker_was_connected:
-                logger.info("MQTT broker connected")
+                log_once(
+                    logger,
+                    "mqtt-broker-connected",
+                    logging.INFO,
+                    "MQTT broker connected",
+                )
                 self._broker_was_connected = True
 
             result, mid = client.subscribe(MQTT_TOPIC, qos=1)
@@ -125,7 +131,12 @@ class MQTTSubscriber:
     ):
         self.running = False
         if self._broker_was_connected:
-            logger.warning("MQTT broker disconnected")
+            log_once(
+                logger,
+                "mqtt-broker-disconnected",
+                logging.WARNING,
+                "MQTT broker disconnected; reconnecting",
+            )
             self._broker_was_connected = False
 
     # ========================================================

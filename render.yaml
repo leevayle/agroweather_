@@ -30,6 +30,8 @@ services:
         sync: false
       - key: MQTT_TOPIC
         value: agroweather/station/01/weather
+      - key: MQTT_CLIENT_ID
+        value: agroweather-render-prod
       # Your Cloudflare Pages address, for example https://agroweather.pages.dev
       - key: CORS_ORIGINS
         sync: false
