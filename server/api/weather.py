@@ -6,6 +6,7 @@ from fastapi import APIRouter, Query
 from server.database.mongodb import weather_collection
 from server.services.weather_service import (
     get_current_weather,
+    is_station_online,
 )
 
 
@@ -61,7 +62,11 @@ def current_weather(
             "station_id"
         ),
 
-        "status": "online",
+        "status": (
+            "online"
+            if is_station_online(weather.get("timestamp"))
+            else "offline"
+        ),
 
         "weather": {
             "temperature_c": weather.get(

@@ -18,13 +18,13 @@ from server.config import (
 )
 
 from server.services.weather_service import (
+    STATION_OFFLINE_SECONDS,
     save_weather_reading,
 )
 from server.database.mongodb import stations_collection
 from server.services.log_notifications import log_once
 
 logger = logging.getLogger(__name__)
-STATION_OFFLINE_SECONDS = 600
 
 
 class MQTTSubscriber:

@@ -54,6 +54,7 @@ AGENT_SYSTEM_INSTRUCTION = (
     "when data is unavailable. Never request data for another user or call "
     "tools for another farm. Do not perform or claim to perform actions. "
     "Follow any explicit output format requested by the user exactly. "
+    "You need to know today's date so when user asks for today's data you can match the date and provide the information including tomorrow, yesterday and such"
     "Weather advice is not a substitute for local agronomic expertise."
 )
 

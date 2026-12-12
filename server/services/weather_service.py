@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from threading import Lock
 from typing import Any, Dict, Optional
 
@@ -22,6 +22,34 @@ _cache_lock = Lock()
 # ============================================================
 
 DEFAULT_STATION_ID = "station_01"
+STATION_OFFLINE_SECONDS = 600
+
+
+def is_station_online(
+    timestamp: Any,
+    *,
+    now: Optional[datetime] = None,
+) -> bool:
+    if isinstance(timestamp, str):
+        try:
+            timestamp = datetime.fromisoformat(
+                timestamp.replace("Z", "+00:00")
+            )
+        except ValueError:
+            return False
+
+    if not isinstance(timestamp, datetime):
+        return False
+
+    if timestamp.tzinfo is None:
+        timestamp = timestamp.replace(tzinfo=timezone.utc)
+
+    current_time = now or datetime.now(timezone.utc)
+    if current_time.tzinfo is None:
+        current_time = current_time.replace(tzinfo=timezone.utc)
+
+    age = current_time.astimezone(timezone.utc) - timestamp.astimezone(timezone.utc)
+    return timedelta(0) <= age < timedelta(seconds=STATION_OFFLINE_SECONDS)
 
 
 # ============================================================

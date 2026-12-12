@@ -27,11 +27,25 @@ function Kpi({ icon, label, value, unit, note }) {
 
 function LiveReading({ station }) {
   const path = `/weather/current${station ? `?station_id=${encodeURIComponent(station)}` : ""}`;
-  const q = useQuery(`current:${station || "default"}`, () => api.get(path), { staleMs: 20000, refreshMs: 60000 });
+  const q = useQuery(`current:${station || "default"}`, () => api.get(path), { staleMs: 5000, refreshMs: 10000 });
   const w = q.data?.weather;
-  const waiting = q.data && (q.data.status === "waiting_for_data" || w?.temperature_c == null);
+  const waiting = q.data?.status === "waiting_for_data";
+  const offline = q.data?.status === "offline";
   const old = q.data?.timestamp ? minutesSince(q.data.timestamp) : null;
+  const live = q.data?.status === "online"
+    && old !== null
+    && old >= 0
+    && old * 60 <= 15;
   const stale = old !== null && old > 30;
+  const statusLabel = waiting
+    ? "Waiting for data"
+    : offline
+      ? "Station offline"
+      : live
+        ? "Live"
+        : q.data?.timestamp
+          ? "Last reading"
+          : "Status unavailable";
 
   return (
     <section className="box hero" aria-labelledby="live-h">
@@ -39,8 +53,8 @@ function LiveReading({ station }) {
       <div className="hero-body">
         <div className="row between">
           <h2 id="live-h">At your station now</h2>
-          <span className={`tag ${waiting ? "warn" : stale ? "warn" : "ok"}`}>
-            <span className="dot" />{waiting ? "Waiting for data" : stale ? "Old reading" : "Live"}
+          <span className={`tag ${live ? "ok" : "warn"}`}>
+            <span className="dot" />{statusLabel}
           </span>
         </div>
 
