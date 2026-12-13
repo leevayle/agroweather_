@@ -6,18 +6,24 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 const PREFIX = "aw.q.";
 const inflight = new Map();
+// Admin data (names, emails) is kept in memory only, never written to the browser.
+const memory = new Map();
+const isPrivate = (key) => key.startsWith("admin:");
 
 function read(key) {
+  if (isPrivate(key)) return memory.get(key) || null;
   try {
     const raw = localStorage.getItem(PREFIX + key);
     return raw ? JSON.parse(raw) : null;
   } catch { return null; }
 }
 function write(key, value) {
+  if (isPrivate(key)) { memory.set(key, { t: Date.now(), v: value }); return; }
   try { localStorage.setItem(PREFIX + key, JSON.stringify({ t: Date.now(), v: value })); } catch { /* full or blocked */ }
 }
 
 export function clearCache() {
+  memory.clear();
   try {
     Object.keys(localStorage).filter((k) => k.startsWith(PREFIX)).forEach((k) => localStorage.removeItem(k));
   } catch { /* ignore */ }

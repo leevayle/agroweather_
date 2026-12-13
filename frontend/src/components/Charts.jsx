@@ -209,3 +209,40 @@ export function LineChart({ points, unit, color = C.temp, label, zero = false, h
     </div>
   );
 }
+
+/** Simple column chart from zero: one bar per item, with the values written on the axis. */
+export function BarsChart({ items, label, height = 170, color = "var(--sky)" }) {
+  const [ref, W] = useWidth();
+  const [active, setActive] = useState(null);
+  const padL = 30, padR = 8, top = 18, bottom = 24;
+  const max = Math.max(1, ...items.map((i) => i.value));
+  const ticks = niceTicks(0, max, 3);
+  const hi = ticks[ticks.length - 1];
+  const slot = (W - padL - padR) / items.length;
+  const bw = Math.max(3, Math.min(22, slot * 0.7));
+  const y = (v) => top + (height - top - bottom) * (1 - v / hi);
+  const every = Math.ceil(items.length / Math.max(2, Math.floor((W - padL) / 64)));
+  return (
+    <div ref={ref} style={{ position: "relative" }}>
+      <svg width={W} height={height} role="img" aria-label={`${label}. The same numbers are in the table.`}>
+        {ticks.map((t) => (
+          <g key={t}><line x1={padL} x2={W - padR} y1={y(t)} y2={y(t)} stroke={C.grid} /><text x={padL - 6} y={y(t) + 4} textAnchor="end" fontSize="11" fill={C.ink}>{t}</text></g>
+        ))}
+        {items.map((it, i) => {
+          const cx = padL + slot * (i + 0.5);
+          return (
+            <g key={it.key}>
+              <rect x={cx - bw / 2} y={y(it.value)} width={bw} height={Math.max(0, height - bottom - y(it.value))} rx="2" fill={color} opacity={active === i ? 1 : 0.85} />
+              {i % every === 0 && <text x={cx} y={height - 7} textAnchor="middle" fontSize="11" fill={C.ink}>{it.label}</text>}
+              <rect x={cx - slot / 2} y={top} width={slot} height={height - top - bottom} fill="transparent"
+                onMouseEnter={() => setActive(i)} onMouseLeave={() => setActive(null)} />
+            </g>
+          );
+        })}
+      </svg>
+      {active !== null && (
+        <div className="box tight xs" style={{ position: "absolute", top: 0, right: 0, padding: 8, pointerEvents: "none" }}>{items[active].tip}</div>
+      )}
+    </div>
+  );
+}

@@ -85,6 +85,10 @@ notifications_collection = db["notifications"]
 
 plantings_collection = db["plantings"]
 
+contact_messages_collection = db["contact_messages"]
+
+admin_audit_collection = db["admin_audit"]
+
 
 # ============================================================
 # CONNECTION TEST

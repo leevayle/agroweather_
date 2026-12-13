@@ -30,6 +30,7 @@ from server.api.contact import router as contact_router
 from server.api.chat import router as chat_router
 from server.api.plantings import router as plantings_router
 from server.api.advisor import router as advisor_router
+from server.api.admin import router as admin_router
 
 
 
@@ -107,6 +108,8 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+app.state.mqtt_subscriber = mqtt_subscriber
+
 
 # ============================================================to be changed in prod
 # CORS                  
@@ -145,6 +148,8 @@ app.include_router(chat_router)
 app.include_router(plantings_router)
 
 app.include_router(advisor_router)
+
+app.include_router(admin_router)
 
 
 # ============================================================

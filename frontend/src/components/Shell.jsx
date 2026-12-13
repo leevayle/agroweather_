@@ -17,6 +17,7 @@ const MORE = [
   { to: "/help", label: "Help and contact", icon: "help" },
   { to: "/account", label: "Account", icon: "user" },
 ];
+const ADMIN = { to: "/admin", label: "Admin area", icon: "shield" };
 
 export function Shell() {
   const { logout, user } = useAuth();
@@ -44,7 +45,7 @@ export function Shell() {
             <NavLink key={l.to} to={l.to} end={l.end}><Icon name={l.icon} />{l.label}</NavLink>
           ))}
           <hr style={{ border: 0, borderTop: "1px solid var(--hair)", margin: "8px 0", width: "100%" }} />
-          {MORE.map((l) => (
+          {[...MORE, ...(user?.is_admin ? [ADMIN] : [])].map((l) => (
             <NavLink key={l.to} to={l.to}><Icon name={l.icon} />{l.label}</NavLink>
           ))}
         </nav>
@@ -77,7 +78,7 @@ export function Shell() {
       <Dialog open={menu} onClose={() => setMenu(false)} title="Menu"
         footer={<button type="button" className="btn" onClick={() => setMenu(false)}>Close menu</button>}>
         <nav className="nav" aria-label="More">
-          {MORE.map((l) => (
+          {[...MORE, ...(user?.is_admin ? [ADMIN] : [])].map((l) => (
             <NavLink key={l.to} to={l.to} onClick={() => setMenu(false)}><Icon name={l.icon} />{l.label}</NavLink>
           ))}
           <button type="button" className="navlink" onClick={() => { setMenu(false); logout(); }}><Icon name="logout" />Sign out</button>

@@ -33,6 +33,9 @@ services:
       - key: MQTT_CLIENT_ID
         value: agroweather-render-prod
       # Your Cloudflare Pages address, for example https://agroweather.pages.dev
+      # Sign-in email(s) allowed to open /admin, comma separated
+      - key: ADMIN_EMAILS
+        sync: false
       - key: CORS_ORIGINS
         sync: false
       # Also allow Cloudflare preview deployments (optional)

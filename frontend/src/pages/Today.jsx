@@ -65,7 +65,7 @@ function LiveReading({ station }) {
           <p className="hero-wait">The station has not sent a reading yet. When it does, it will appear here. The forecast below still works.</p>
         )}
 
-        {q.data && !waiting && (
+        {q.data && !waiting && w && (
           <>
             <div className="hero-temp">
               <span className="hero-num num">{num(w.temperature_c, 1)}</span>
@@ -123,9 +123,9 @@ function ForecastSection() {
       <div className="box-title">
         <div>
           <h2 id="fc-h">Rain and temperature this week</h2>
-          {days && <p>{formatShort(days[0].date)} to {formatShort(days[days.length - 1].date)}. Days further out are less certain.</p>}
+          {days?.length > 0 && <p>{formatShort(days[0].date)} to {formatShort(days[days.length - 1].date)}. Days further out are less certain.</p>}
         </div>
-        {days && <button type="button" className="btn small" aria-pressed={table} onClick={() => setTable(!table)}>{table ? "Show chart" : "Show as table"}</button>}
+        {days?.length > 0 && <button type="button" className="btn small" aria-pressed={table} onClick={() => setTable(!table)}>{table ? "Show chart" : "Show as table"}</button>}
       </div>
       {q.loading && <Loading label="Loading forecast"><Skel h={260} /></Loading>}
       {q.error && !days && (
@@ -133,7 +133,8 @@ function ForecastSection() {
           ? <div className="banner info" role="status"><span className="spin" aria-hidden="true" /><span className="grow">The forecast is being prepared after a server restart. It will appear here in about a minute.</span></div>
           : <ErrorState compact title="Could not load the forecast" error={q.error} onRetry={q.refetch} />
       )}
-      {days && (
+      {days && days.length === 0 && <p className="small muted">The forecast has no days to show yet. Try again in a minute.</p>}
+      {days?.length > 0 && (
         <>
           <p className="small" style={{ marginBottom: 12 }}>{summary}</p>
           {!table ? <ForecastChart days={days} /> : (

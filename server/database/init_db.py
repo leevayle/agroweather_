@@ -6,6 +6,8 @@ from server.database.mongodb import (
     forecasts_collection,
     notifications_collection,
     plantings_collection,
+    contact_messages_collection,
+    admin_audit_collection,
     stations_collection,
     user_crops_collection,
     users_collection,
@@ -218,6 +220,18 @@ def create_indexes():
             ("status", ASCENDING),
         ],
         "user_planting_status",
+    )
+
+    create_index_if_missing(
+        contact_messages_collection,
+        [("handled", ASCENDING), ("created_at", ASCENDING)],
+        "message_status_date",
+    )
+
+    create_index_if_missing(
+        admin_audit_collection,
+        [("created_at", ASCENDING)],
+        "audit_date",
     )
 
     print()

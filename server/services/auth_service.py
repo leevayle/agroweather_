@@ -5,7 +5,7 @@ from bson import ObjectId
 from jose import JWTError, jwt
 from passlib.context import CryptContext
 
-from server.config import JWT_ALGORITHM, JWT_EXPIRE_MINUTES, JWT_SECRET
+from server.config import ADMIN_EMAILS, JWT_ALGORITHM, JWT_EXPIRE_MINUTES, JWT_SECRET
 from server.database.mongodb import (
     calendar_collection,
     notifications_collection,
@@ -38,6 +38,11 @@ def decode_access_token(token: str) -> Optional[Dict[str, Any]]:
         return None
 
 
+def is_admin_user(user: Dict[str, Any]) -> bool:
+    email = (user.get("email") or "").lower().strip()
+    return email in ADMIN_EMAILS or user.get("role") == "admin"
+
+
 def serialize_user(user: Dict[str, Any]) -> Dict[str, Any]:
     created = user.get("created_at")
     if isinstance(created, datetime):
@@ -53,6 +58,7 @@ def serialize_user(user: Dict[str, Any]) -> Dict[str, Any]:
         "crops": user.get("crops") or [],
         "station_code": user.get("station_code"),
         "created_at": created,
+        "is_admin": is_admin_user(user),
     }
 
 
@@ -178,6 +184,12 @@ def authenticate_user(email: str, password: str) -> Dict[str, Any]:
         raise ValueError("Invalid email or password.")
     if not verify_password(password, user.get("password_hash", "")):
         raise ValueError("Invalid email or password.")
+    if user.get("disabled"):
+        raise ValueError("This account is suspended. Please contact support.")
+    users_collection.update_one(
+        {"_id": user["_id"]},
+        {"$set": {"last_login_at": datetime.now(timezone.utc)}},
+    )
     return user
 
 
@@ -225,6 +237,11 @@ def delete_user_account(user: Dict[str, Any], password: str) -> Dict[str, int]:
     if not isinstance(current_hash, str) or not current_hash or not verify_password(password, current_hash):
         raise ValueError("Password is incorrect.")
 
+    return purge_user(user)
+
+
+def purge_user(user: Dict[str, Any]) -> Dict[str, int]:
+    """Delete a user and everything that belongs to them (no password check)."""
     user_id = str(user["_id"])
     counts = {
         "plantings": plantings_collection.delete_many({"user_id": user_id}).deleted_count,
