@@ -43,7 +43,11 @@ services:
         value: https://.*\.pages\.dev
       - key: FORECAST_CACHE_DAYS
         value: "7"
+      - key: FORECAST_CACHE_REVISION
+        value: kisii-updated-2026-12-16-v1
       - key: ML_DATA_PATH
-        value: ml/data/kisii_consecutive.csv
+        value: ml/data/kisii_updated.csv
       - key: ML_MODEL_DIR
-        value: ml/models
+        value: ml/models/kisii_updated
+      - key: ML_DATE_ALIGNED_MODEL_FILES
+        value: pressure_model.pkl,rain_classifier.pkl,rainfall_amount_model.pkl,temperature_avg_model.pkl,temperature_max_model.pkl,temperature_min_model.pkl,wind_speed_model.pkl

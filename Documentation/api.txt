@@ -42,6 +42,8 @@ Historical data:
 C:\agroweather\ml\data\
     045_kisii_cleaned.csv
     kisii_consecutive.csv
+    kisii_updated.csv
+    continuation_dataset.csv
 
 Virtual environment:
 
@@ -476,15 +478,31 @@ data for ML forecasting of:
 Those can still be displayed as live station measurements.
 
 
-16. CURRENT DEVELOPMENT DATA
-============================
+16. FORECAST TRAINING DATA
+==========================
 
-Current prepared historical dataset:
+Merged Kisii training dataset:
 
-    C:\agroweather\ml\data\kisii_consecutive.csv
+    C:\agroweather\ml\data\kisii_updated.csv
 
-The current forecast engine is still based on the historical
-development dataset.
+It contains historical records and a continuation from
+continuation_dataset.csv. The continuation values are Open-Meteo
+historical forecast estimates, not Kisii station observations.
+
+Train all seven forecast models from the repository root:
+
+    python -m ml.retrain_models
+
+The trainer uses calendar-date lags and skips missing-date and source
+boundaries. It fits on every valid sample and saves the seven models to
+ml\models\kisii_updated; the previous artifacts under ml\models are
+left unchanged.
+
+Runtime dataset and model paths are controlled by ML_DATA_PATH and
+ML_MODEL_DIR. ML_DATE_ALIGNED_MODEL_FILES lists the artifacts using the
+date-aligned training features. These settings are configured in .env
+or Render. FORECAST_CACHE_REVISION identifies the active forecast
+version and prevents reuse of an old MongoDB forecast cache.
 
 The production architecture will eventually use the latest real
 station observation plus MongoDB historical data.

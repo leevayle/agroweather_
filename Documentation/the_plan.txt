@@ -11,7 +11,7 @@
                   │                                │
                   ▼                                ▼
            ┌─────────────┐                  ┌──────────────┐
-           │   VERCEL    │                  │ CLOUD SERVER │
+           │ cloudflare  │                  │Render-backend│
            │             │                  │              │
            │    React    │──────HTTPS──────►│   FastAPI    │
            │  Frontend   │                  │              │
@@ -36,7 +36,7 @@
 
 
 
-            - Push from one codebase
+               Push from one codebase
                 ---agroweather
                    --Frontend
                      - React app

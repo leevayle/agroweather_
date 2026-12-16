@@ -5,6 +5,11 @@ import joblib
 import pandas as pd
 from dotenv import load_dotenv
 
+if __package__:
+    from .weather_features import FEATURES, build_feature_row_from_index
+else:
+    from weather_features import FEATURES, build_feature_row_from_index
+
 
 # ============================================================
 # PROJECT PATHS
@@ -59,16 +64,50 @@ def resolve_project_path(value: str) -> Path:
 DATA_PATH = resolve_project_path(
     os.getenv(
         "ML_DATA_PATH",
-        "ml/data/kisii_consecutive.csv"
+        "ml/data/kisii_updated.csv"
     )
 )
 
 MODEL_DIR = resolve_project_path(
     os.getenv(
         "ML_MODEL_DIR",
-        "ml/models"
+        "ml/models/kisii_updated"
     )
 )
+
+DEFAULT_DATE_ALIGNED_MODEL_FILES = {
+    "temperature_avg_model.pkl",
+    "temperature_min_model.pkl",
+    "temperature_max_model.pkl",
+    "rain_classifier.pkl",
+    "rainfall_amount_model.pkl",
+    "wind_speed_model.pkl",
+    "pressure_model.pkl",
+}
+DATE_ALIGNED_MODEL_FILES = {
+    item.strip()
+    for item in os.getenv(
+        "ML_DATE_ALIGNED_MODEL_FILES",
+        ",".join(sorted(DEFAULT_DATE_ALIGNED_MODEL_FILES)),
+    ).split(",")
+    if item.strip()
+}
+VALID_MODEL_FILES = DEFAULT_DATE_ALIGNED_MODEL_FILES
+invalid_feature_models = DATE_ALIGNED_MODEL_FILES - VALID_MODEL_FILES
+if invalid_feature_models:
+    raise ValueError(
+        "ML_DATE_ALIGNED_MODEL_FILES contains unknown model files: "
+        + ", ".join(sorted(invalid_feature_models))
+    )
+
+
+def _features_for_model(history, prediction_date, feature_names, model_filename):
+    return build_feature_row_from_index(
+        history,
+        prediction_date,
+        feature_names,
+        legacy=model_filename not in DATE_ALIGNED_MODEL_FILES,
+    )
 
 
 # ============================================================
@@ -257,170 +296,6 @@ if len(data) < 8:
 
 
 # ============================================================
-# TEMPERATURE FEATURES
-# ============================================================
-
-def temperature_features(history, date):
-
-    return pd.DataFrame([{
-
-        "tavg": history.iloc[-1]["tavg"],
-        "tmin": history.iloc[-1]["tmin"],
-        "tmax": history.iloc[-1]["tmax"],
-
-        "tavg_1d": history.iloc[-1]["tavg"],
-        "tmin_1d": history.iloc[-1]["tmin"],
-        "tmax_1d": history.iloc[-1]["tmax"],
-
-        "tavg_2d": history.iloc[-2]["tavg"],
-        "tmin_2d": history.iloc[-2]["tmin"],
-        "tmax_2d": history.iloc[-2]["tmax"],
-
-        "tavg_3d": history.iloc[-3]["tavg"],
-        "tmin_3d": history.iloc[-3]["tmin"],
-        "tmax_3d": history.iloc[-3]["tmax"],
-
-        "tavg_4d": history.iloc[-4]["tavg"],
-        "tmin_4d": history.iloc[-4]["tmin"],
-        "tmax_4d": history.iloc[-4]["tmax"],
-
-        "tavg_7d": history.iloc[-7]["tavg"],
-        "tmin_7d": history.iloc[-7]["tmin"],
-        "tmax_7d": history.iloc[-7]["tmax"],
-
-        "day_of_week": date.dayofweek,
-        "month": date.month,
-        "day_of_year": date.dayofyear
-    }])
-
-
-# ============================================================
-# RAIN FEATURES
-# ============================================================
-
-def rain_features(history, date):
-
-    return pd.DataFrame([{
-
-        "tavg": history.iloc[-1]["tavg"],
-        "tmin": history.iloc[-1]["tmin"],
-        "tmax": history.iloc[-1]["tmax"],
-        "prcp": history.iloc[-1]["prcp"],
-        "wspd": history.iloc[-1]["wspd"],
-        "pres": history.iloc[-1]["pres"],
-
-        "prcp_1d": history.iloc[-1]["prcp"],
-        "prcp_2d": history.iloc[-2]["prcp"],
-        "prcp_3d": history.iloc[-3]["prcp"],
-        "prcp_4d": history.iloc[-4]["prcp"],
-        "prcp_7d": history.iloc[-7]["prcp"],
-
-        "tavg_1d": history.iloc[-1]["tavg"],
-        "tmin_1d": history.iloc[-1]["tmin"],
-        "tmax_1d": history.iloc[-1]["tmax"],
-
-        "tavg_2d": history.iloc[-2]["tavg"],
-        "tmin_2d": history.iloc[-2]["tmin"],
-        "tmax_2d": history.iloc[-2]["tmax"],
-
-        "wspd_1d": history.iloc[-1]["wspd"],
-        "wspd_2d": history.iloc[-2]["wspd"],
-
-        "pres_1d": history.iloc[-1]["pres"],
-        "pres_2d": history.iloc[-2]["pres"],
-
-        "day_of_week": date.dayofweek,
-        "month": date.month,
-        "day_of_year": date.dayofyear
-    }])
-
-
-# ============================================================
-# WIND FEATURES
-# ============================================================
-
-def wind_features(history, date):
-
-    return pd.DataFrame([{
-
-        "tavg": history.iloc[-1]["tavg"],
-        "tmin": history.iloc[-1]["tmin"],
-        "tmax": history.iloc[-1]["tmax"],
-        "prcp": history.iloc[-1]["prcp"],
-        "wspd": history.iloc[-1]["wspd"],
-        "pres": history.iloc[-1]["pres"],
-
-        "wspd_1d": history.iloc[-1]["wspd"],
-        "wspd_2d": history.iloc[-2]["wspd"],
-        "wspd_3d": history.iloc[-3]["wspd"],
-        "wspd_4d": history.iloc[-4]["wspd"],
-        "wspd_7d": history.iloc[-7]["wspd"],
-
-        "tavg_1d": history.iloc[-1]["tavg"],
-        "tmin_1d": history.iloc[-1]["tmin"],
-        "tmax_1d": history.iloc[-1]["tmax"],
-
-        "tavg_2d": history.iloc[-2]["tavg"],
-        "tmin_2d": history.iloc[-2]["tmin"],
-        "tmax_2d": history.iloc[-2]["tmax"],
-
-        "prcp_1d": history.iloc[-1]["prcp"],
-        "prcp_2d": history.iloc[-2]["prcp"],
-        "prcp_3d": history.iloc[-3]["prcp"],
-
-        "pres_1d": history.iloc[-1]["pres"],
-        "pres_2d": history.iloc[-2]["pres"],
-
-        "day_of_week": date.dayofweek,
-        "month": date.month,
-        "day_of_year": date.dayofyear
-    }])
-
-
-# ============================================================
-# PRESSURE FEATURES
-# ============================================================
-
-def pressure_features(history, date):
-
-    return pd.DataFrame([{
-
-        "tavg": history.iloc[-1]["tavg"],
-        "tmin": history.iloc[-1]["tmin"],
-        "tmax": history.iloc[-1]["tmax"],
-        "prcp": history.iloc[-1]["prcp"],
-        "wspd": history.iloc[-1]["wspd"],
-        "pres": history.iloc[-1]["pres"],
-
-        "pres_1d": history.iloc[-1]["pres"],
-        "pres_2d": history.iloc[-2]["pres"],
-        "pres_3d": history.iloc[-3]["pres"],
-        "pres_4d": history.iloc[-4]["pres"],
-        "pres_7d": history.iloc[-7]["pres"],
-
-        "tavg_1d": history.iloc[-1]["tavg"],
-        "tmin_1d": history.iloc[-1]["tmin"],
-        "tmax_1d": history.iloc[-1]["tmax"],
-
-        "tavg_2d": history.iloc[-2]["tavg"],
-        "tmin_2d": history.iloc[-2]["tmin"],
-        "tmax_2d": history.iloc[-2]["tmax"],
-
-        "prcp_1d": history.iloc[-1]["prcp"],
-        "prcp_2d": history.iloc[-2]["prcp"],
-        "prcp_3d": history.iloc[-3]["prcp"],
-
-        "wspd_1d": history.iloc[-1]["wspd"],
-        "wspd_2d": history.iloc[-2]["wspd"],
-        "wspd_3d": history.iloc[-3]["wspd"],
-
-        "day_of_week": date.dayofweek,
-        "month": date.month,
-        "day_of_year": date.dayofyear
-    }])
-
-
-# ============================================================
 # MAIN FORECAST
 # ============================================================
 
@@ -448,26 +323,46 @@ def forecast(start_date, end_date):
     results = []
 
     for date in future_dates:
+        indexed_history = history.copy()
+        indexed_history["time"] = pd.to_datetime(
+            indexed_history["time"],
+            errors="raise",
+        ).dt.normalize()
+        indexed_history = indexed_history.set_index("time")
 
         # ====================================================
         # TEMPERATURE
         # ====================================================
 
-        temp_X = temperature_features(
-            history,
-            date
+        avg_temp_X = _features_for_model(
+            indexed_history,
+            date,
+            FEATURES["temperature"],
+            "temperature_avg_model.pkl",
+        )
+        min_temp_X = _features_for_model(
+            indexed_history,
+            date,
+            FEATURES["temperature"],
+            "temperature_min_model.pkl",
+        )
+        max_temp_X = _features_for_model(
+            indexed_history,
+            date,
+            FEATURES["temperature"],
+            "temperature_max_model.pkl",
         )
 
         avg_temp = temperature_avg_model.predict(
-            temp_X
+            avg_temp_X
         )[0]
 
         min_temp = temperature_min_model.predict(
-            temp_X
+            min_temp_X
         )[0]
 
         max_temp = temperature_max_model.predict(
-            temp_X
+            max_temp_X
         )[0]
 
         min_temp = min(
@@ -484,21 +379,29 @@ def forecast(start_date, end_date):
         # RAINFALL
         # ====================================================
 
-        rain_X = rain_features(
-            history,
-            date
+        rain_classifier_X = _features_for_model(
+            indexed_history,
+            date,
+            FEATURES["rainfall"],
+            "rain_classifier.pkl",
+        )
+        rain_amount_X = _features_for_model(
+            indexed_history,
+            date,
+            FEATURES["rainfall"],
+            "rainfall_amount_model.pkl",
         )
 
         rain_prediction = rain_classifier.predict(
-            rain_X
+            rain_classifier_X
         )[0]
 
         rain_probability = rain_classifier.predict_proba(
-            rain_X
+            rain_classifier_X
         )[0][1]
 
         rain_amount = rain_amount_model.predict(
-            rain_X
+            rain_amount_X
         )[0]
 
         if rain_prediction == 0:
@@ -516,9 +419,11 @@ def forecast(start_date, end_date):
         # WIND
         # ====================================================
 
-        wind_X = wind_features(
-            history,
-            date
+        wind_X = _features_for_model(
+            indexed_history,
+            date,
+            FEATURES["wind_speed"],
+            "wind_speed_model.pkl",
         )
 
         wind_speed = wind_model.predict(
@@ -534,9 +439,11 @@ def forecast(start_date, end_date):
         # PRESSURE
         # ====================================================
 
-        pressure_X = pressure_features(
-            history,
-            date
+        pressure_X = _features_for_model(
+            indexed_history,
+            date,
+            FEATURES["pressure"],
+            "pressure_model.pkl",
         )
 
         pressure = pressure_model.predict(

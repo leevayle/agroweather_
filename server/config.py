@@ -147,13 +147,22 @@ GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
 
 ML_DATA_PATH = os.getenv(
     "ML_DATA_PATH",
-    "ml/data/kisii_consecutive.csv",
+    "ml/data/kisii_updated.csv",
 )
 
 ML_MODEL_DIR = os.getenv(
     "ML_MODEL_DIR",
-    "ml/models",
+    "ml/models/kisii_updated",
 )
+
+ML_DATE_ALIGNED_MODEL_FILES = os.getenv(
+    "ML_DATE_ALIGNED_MODEL_FILES",
+    (
+        "pressure_model.pkl,rain_classifier.pkl,rainfall_amount_model.pkl,"
+        "temperature_avg_model.pkl,temperature_max_model.pkl,"
+        "temperature_min_model.pkl,wind_speed_model.pkl"
+    ),
+).strip()
 
 
 # ============================================================
@@ -167,6 +176,11 @@ FORECAST_CACHE_DAYS = int(
 FORECAST_START_DATE = os.getenv(
     "FORECAST_START_DATE",
     "",
+).strip()
+
+FORECAST_CACHE_REVISION = os.getenv(
+    "FORECAST_CACHE_REVISION",
+    "kisii-updated-2026-12-16-v1",
 ).strip()
 
 

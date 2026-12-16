@@ -8,6 +8,7 @@ import pandas as pd
 
 from server.config import (
     FORECAST_CACHE_DAYS,
+    FORECAST_CACHE_REVISION,
     FORECAST_START_DATE,
     ML_DATA_PATH,
     resolve_project_path,
@@ -207,6 +208,7 @@ def _save_cache_to_db(results, start_date, end_date, generated_at) -> None:
                 "start_date": start_date.isoformat(),
                 "end_date": end_date.isoformat(),
                 "generated_at": generated_at,
+                "revision": FORECAST_CACHE_REVISION,
                 "results": results,
             },
             upsert=True,
@@ -229,6 +231,9 @@ def _load_cache_from_db() -> bool:
         return False
 
     if not doc:
+        return False
+
+    if doc.get("revision") != FORECAST_CACHE_REVISION:
         return False
 
     try:
